@@ -1,6 +1,6 @@
 # Contrôles génériques, appelés par les projets :
-#   uses: Fugeekies/CI-Tools/.github/workflows/controles.yml@v1
-name: Contrôles
+#   uses: Fugeekies/CI-Tools/.github/workflows/checks.yml@v1
+name: Checks
 on:
   workflow_call:
     inputs:
@@ -12,7 +12,7 @@ on:
         description: Vérifier la syntaxe des workflows GitHub
         type: boolean
         default: true
-      liens:
+      links:
         description: Vérifier les liens internes des fichiers Markdown
         type: boolean
         default: true
@@ -51,9 +51,9 @@ jobs:
           (cd "$RUNNER_TEMP" && GOBIN="$RUNNER_TEMP" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12)
           "$RUNNER_TEMP/actionlint"
 
-  liens:
-    name: Liens
-    if: inputs.liens
+  links:
+    name: Links
+    if: inputs.links
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
