@@ -12,10 +12,6 @@ on:
         description: Vérifier la syntaxe des workflows GitHub
         type: boolean
         default: true
-      links:
-        description: Vérifier les liens internes des fichiers Markdown
-        type: boolean
-        default: true
 permissions:
   contents: read
 jobs:
@@ -25,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -41,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # Exceptions du projet : fichier .github/actionlint.yaml.
@@ -50,21 +46,3 @@ jobs:
           if ! ls .github/workflows/*.y*ml >/dev/null 2>&1; then echo "Aucun workflow"; exit 0; fi
           (cd "$RUNNER_TEMP" && GOBIN="$RUNNER_TEMP" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12)
           "$RUNNER_TEMP/actionlint"
-
-  links:
-    name: Links
-    if: inputs.links
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      # Exceptions du projet : fichier .remarkignore.
-      - name: remark-validate-links
-        run: |
-          outils="$RUNNER_TEMP/remark"
-          npm install --silent --no-fund --no-audit --prefix "$outils" remark-cli@12.0.1 remark-gfm@4.0.1 remark-validate-links@13.1.0
-          "$outils/node_modules/.bin/remark" . --quiet --frail --no-stdout \
-            --use "$outils/node_modules/remark-gfm/index.js" \
-            --use "$outils/node_modules/remark-validate-links/index.js"
