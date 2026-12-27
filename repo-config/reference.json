@@ -1,0 +1,29 @@
+{
+  "profiles": {
+    "project": {
+      "files": [
+        "README.md",
+        "LICENSE",
+        "AGENTS.md",
+        "CHANGELOG.md",
+        ".gitignore",
+        ".github/CODEOWNERS",
+        ".github/workflows/checks.yml"
+      ],
+      "own_required_check": true,
+      "security": ["secret_scanning", "secret_scanning_push_protection"],
+      "dependabot_alerts": true
+    },
+    "tool": {
+      "files": ["README.md", "LICENSE"],
+      "own_required_check": false,
+      "security": ["secret_scanning", "secret_scanning_push_protection"],
+      "dependabot_alerts": true
+    }
+  },
+  "default_profile": "project",
+  "repositories": {
+    "CI-Tools": "tool"
+  },
+  "ignored": []
+}

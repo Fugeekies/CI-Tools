@@ -75,3 +75,7 @@ Ce dépôt doit rester public : un projet public ne peut pas appeler un workflow
 ## Graphe du code
 
 [`code-graph/`](code-graph/README.md) est une action qui dessine les dépendances d'un projet et les garde à jour sur une branche à part, pour les humains et pour les IA.
+
+## Configuration des dépôts
+
+[`repo-config/`](repo-config/README.md) compare chaque semaine les réglages et les fichiers des dépôts publics à une référence commune. Le contrôle signale les écarts, sans rien corriger.
