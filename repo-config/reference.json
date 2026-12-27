@@ -23,6 +23,7 @@
   },
   "default_profile": "project",
   "repositories": {
+    "AI-Tools": "tool",
     "CI-Tools": "tool"
   },
   "ignored": []
