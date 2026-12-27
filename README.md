@@ -68,6 +68,11 @@ En cas de fausse alerte, `git commit --no-verify` passe outre. La CI reste la vr
 
 ## Versions
 
-Pour les workflows, les projets appellent un tag. Une correction compatible déplace `v1`. Un changement qui peut casser un projet crée `v2`.
+Les projets suivent un tag majeur, `v1`. Pour publier `main` : onglet Actions, workflow « Release », bouton « Run workflow ». Il vérifie que la CI de `main` est verte, crée une version exacte (`v1.1.0`) et déplace `v1` dessus.
+
+- **Patch** ou **Mineur** : les projets reçoivent la nouvelle version sans rien changer.
+- **Majeur** : pour un changement qui peut casser un projet. `v2` est créé et `v1` ne bouge pas.
+
+En cas de problème, un projet peut appeler une version exacte, par exemple `@v1.1.0`, le temps de corriger.
 
 Ce dépôt doit rester public : un projet public ne peut pas appeler un workflow rangé dans un dépôt privé.

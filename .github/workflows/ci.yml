@@ -33,3 +33,6 @@ jobs:
       - name: Essais des hooks
         shell: bash
         run: bash tests/hooks.sh
+      - name: Essais de la release
+        if: runner.os == 'Linux'
+        run: bash tests/release.sh
