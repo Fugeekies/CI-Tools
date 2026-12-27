@@ -6,12 +6,22 @@ arret() { echo "::error::$1"; exit 1; }
 
 [ "$REF" = "refs/heads/main" ] || arret "Une version se publie depuis main seulement (choisi : $REF)."
 commit="$(git rev-parse HEAD)"
+
+etat_ci() {
+  gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$commit&event=push" \
+    --jq '.workflow_runs[0] | .conclusion // .status // "absente"'
+}
+# Juste après une fusion, la CI n'est pas finie, ou pas encore visible (absente).
+fin=$((SECONDS + ${ATTENTE_MAX:-600}))
+while ci="$(etat_ci)"; [[ "$ci" =~ ^(absente|queued|in_progress|waiting|pending|requested)$ ]]; do
+  [ "$SECONDS" -lt "$fin" ] || arret "La CI de main n'est pas finie à temps (état : $ci) : relancer plus tard."
+  echo "CI de main en cours (état : $ci), nouvel essai dans ${PAUSE:-15} s."
+  sleep "${PAUSE:-15}"
+done
+[ "$ci" = "success" ] || arret "La CI de main n'est pas verte (état : $ci)."
+
 # GitHub refuse à ce workflow un tag dont les fichiers de workflow ne sont pas ceux d'une branche actuelle.
 [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$commit" ] || arret "main a changé depuis le lancement : relancer."
-
-ci="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$commit&event=push" \
-  --jq '.workflow_runs[0] | .conclusion // .status // "absente"')"
-[ "$ci" = "success" ] || arret "La CI de main n'est pas verte (état : $ci)."
 
 tags="$(git tag --list 'v*.*.*' --sort=-v:refname)"
 derniere="$(sed -nE '/^v[0-9]+\.[0-9]+\.[0-9]+$/{p;q;}' <<< "$tags")"
