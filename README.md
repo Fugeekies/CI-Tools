@@ -1,8 +1,11 @@
 # CI-Tools
 
-Workflows GitHub Actions génériques, écrits une fois et appelés par chaque projet. Rien n'est copié : un projet choisit la version qu'il utilise.
+Contrôles génériques, écrits une fois pour tous les projets :
 
-Un workflow entre ici seulement s'il fonctionne dans n'importe quel dépôt, quel que soit son langage. Ce qui varie passe par des paramètres. La compilation et les tests restent dans chaque projet.
+- `checks.yml`, un workflow GitHub Actions que chaque projet appelle par version, sans le copier ;
+- `hooks/`, deux hooks Git copiés dans chaque projet, qui voient l'erreur avant l'envoi du code.
+
+Un contrôle entre ici seulement s'il fonctionne dans n'importe quel dépôt, quel que soit son langage. Ce qui varie passe par des paramètres. La compilation et les tests restent dans chaque projet.
 
 ## `checks.yml`
 
@@ -10,6 +13,7 @@ Un workflow entre ici seulement s'il fonctionne dans n'importe quel dépôt, que
 | --- | --- | --- | --- |
 | Secrets dans tout l'historique | gitleaks | `secrets` | `.gitleaks.toml`, `.gitleaksignore` |
 | Erreurs dans les workflows | actionlint | `workflows` | `.github/actionlint.yaml` |
+| Titre de la PR selon Conventional Commits | aucun | `pr-title`, désactivé par défaut | PR ouvertes par un bot |
 
 Dans un projet, créer `.github/workflows/checks.yml` :
 
@@ -28,10 +32,42 @@ jobs:
     uses: Fugeekies/CI-Tools/.github/workflows/checks.yml@v1
     # with:
     #   secrets: false
+    #   pr-title: true # ajouter alors « edited » aux types de pull_request
 ```
+
+## Hooks
+
+`pre-commit` regarde seulement les fichiers du commit et s'arrête sur :
+
+- un secret (gitleaks, avec les mêmes exceptions que la CI) ;
+- un conflit de fusion oublié ;
+- un fichier de plus de 5 Mo. Pour changer la limite : `git config hooks.maxFileSizeMB 20`.
+
+`commit-msg` vérifie que la première ligne du message suit [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.0/) :
+
+```text
+type(portée facultative): description
+```
+
+Types : `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Un `!` avant les deux-points signale une rupture de compatibilité. Les messages écrits par Git (fusion, annulation, `fixup!`) passent.
+
+Avec des fusions en « squash », c'est le titre de la PR qui devient le commit de `main` : activer aussi `pr-title`, et choisir « Pull request title » comme message par défaut dans les réglages du dépôt.
+
+Installer dans un projet, une seule fois :
+
+1. Copier les fichiers de `hooks/` dans `.githooks/`.
+2. Ajouter `.githooks/* text eol=lf` à `.gitattributes`.
+3. Committer avec `git add --chmod=+x .githooks/*`, pour que les hooks démarrent aussi sous Linux et macOS.
+
+Activer sur chaque PC :
+
+1. Installer gitleaks, une fois par PC : `winget install -e --id Gitleaks.Gitleaks` (la CI utilise la version 8.30.1).
+2. Dans le projet, après chaque clone : `git config core.hooksPath .githooks`
+
+En cas de fausse alerte, `git commit --no-verify` passe outre. La CI reste la vraie barrière.
 
 ## Versions
 
-Les projets appellent un tag. Une correction compatible déplace `v1`. Un changement qui peut casser un projet crée `v2`.
+Pour les workflows, les projets appellent un tag. Une correction compatible déplace `v1`. Un changement qui peut casser un projet crée `v2`.
 
 Ce dépôt doit rester public : un projet public ne peut pas appeler un workflow rangé dans un dépôt privé.

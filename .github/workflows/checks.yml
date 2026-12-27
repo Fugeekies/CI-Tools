@@ -12,6 +12,10 @@ on:
         description: Vérifier la syntaxe des workflows GitHub
         type: boolean
         default: true
+      pr-title:
+        description: Vérifier que le titre de la pull request suit Conventional Commits
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -46,3 +50,20 @@ jobs:
           if ! ls .github/workflows/*.y*ml >/dev/null 2>&1; then echo "Aucun workflow"; exit 0; fi
           (cd "$RUNNER_TEMP" && GOBIN="$RUNNER_TEMP" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12)
           "$RUNNER_TEMP/actionlint"
+
+  pr-title:
+    name: Titre de la PR
+    if: inputs.pr-title && github.event_name == 'pull_request' && github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conventional Commits
+        env:
+          TITRE: ${{ github.event.pull_request.title }}
+        run: |
+          # La même expression est dans hooks/commit-msg.
+          norme='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^()]+\))?!?: [^ ]'
+          case "$TITRE" in "Revert "* | "Reapply "*) exit 0 ;; esac
+          if grep -qE "$norme" <<< "$TITRE"; then exit 0; fi
+          echo "::error::Titre attendu : type(portée facultative): description. Exemple : fix(widget): corrige la date du jour"
+          exit 1

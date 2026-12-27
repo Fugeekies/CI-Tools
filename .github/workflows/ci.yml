@@ -2,7 +2,7 @@
 name: CI
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   push:
     branches: [main]
 permissions:
@@ -11,3 +11,25 @@ jobs:
   checks:
     if: github.event_name == 'push' || !github.event.pull_request.draft
     uses: ./.github/workflows/checks.yml
+    with:
+      pr-title: true
+
+  hooks:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: gitleaks
+        shell: bash
+        run: |
+          (cd "$RUNNER_TEMP" && go install github.com/zricethezav/gitleaks/v8@v8.30.1)
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Essais des hooks
+        shell: bash
+        run: bash tests/hooks.sh
