@@ -1,0 +1,30 @@
+# Publie main : crée la version exacte (v1.1.0) et déplace la version majeure (v1), que les projets suivent.
+# Lancé à la main, car tous les projets reçoivent alors la nouvelle version.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Type de version (Majeur si un projet peut casser)
+        type: choice
+        options: [Patch, Mineur, Majeur]
+        default: Mineur
+permissions:
+  contents: write # tags et release
+  actions: read # résultat de la CI
+concurrency:
+  group: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+          REF: ${{ github.ref }}
+        run: bash scripts/release.sh
