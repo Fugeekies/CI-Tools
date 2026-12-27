@@ -1,0 +1,12 @@
+name: Code graph
+description: Publie le graphe du code sur la branche code-graph
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+      run: |
+        python3 "$ACTION/code_graph.py" . "$RUNNER_TEMP/code-graph"
+        cat "$RUNNER_TEMP/code-graph/README.md" >> "$GITHUB_STEP_SUMMARY"
+        bash "$ACTION/publish.sh" "$RUNNER_TEMP/code-graph"

@@ -35,3 +35,7 @@ jobs:
 Les projets appellent un tag. Une correction compatible déplace `v1`. Un changement qui peut casser un projet crée `v2`.
 
 Ce dépôt doit rester public : un projet public ne peut pas appeler un workflow rangé dans un dépôt privé.
+
+## Graphe du code
+
+[`code-graph/`](code-graph/README.md) est une action qui dessine les dépendances d'un projet et les garde à jour sur une branche à part, pour les humains et pour les IA.
