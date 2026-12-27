@@ -68,7 +68,7 @@ En cas de fausse alerte, `git commit --no-verify` passe outre. La CI reste la vr
 
 ## Versions
 
-Les projets suivent un tag majeur, `v1`. Pour publier `main` : onglet Actions, workflow « Release », bouton « Run workflow ». Il vérifie que la CI de `main` est verte, crée une version exacte (`v1.1.0`) et déplace `v1` dessus.
+Les projets suivent un tag majeur, `v1`. Pour publier `main` : onglet Actions, workflow « Release », bouton « Run workflow ». Il attend la fin de la CI de `main` (10 minutes au plus), s'arrête si elle n'est pas verte, crée une version exacte (`v1.1.0`) et déplace `v1` dessus.
 
 - **Patch** ou **Mineur** : les projets reçoivent la nouvelle version sans rien changer.
 - **Majeur** : pour un changement qui peut casser un projet. `v2` est créé et `v1` ne bouge pas.

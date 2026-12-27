@@ -8,10 +8,17 @@ cd "$dossier"
 mkdir bin
 cat > bin/gh <<'FIN'
 #!/usr/bin/env bash
-if [ "$1" = api ]; then echo "$CI"; else echo "gh $*"; fi
+# CI contient les états successifs : chaque appel lit le premier, le dernier reste.
+if [ "$1" = api ]; then
+  read -r etat suite < "$ETATS"
+  echo "$etat"
+  if [ -n "$suite" ]; then echo "$suite" > "$ETATS"; fi
+else
+  echo "gh $*"
+fi
 FIN
 chmod +x bin/gh
-export PATH="$dossier/bin:$PATH" GITHUB_REPOSITORY=test/test REF=refs/heads/main CI=success
+export PATH="$dossier/bin:$PATH" GITHUB_REPOSITORY=test/test REF=refs/heads/main CI=success ETATS="$dossier/etats" PAUSE=0
 unset GITHUB_STEP_SUMMARY
 git init -q --bare -b main origin.git
 git clone -q origin.git projet 2> /dev/null
@@ -23,6 +30,7 @@ nouveau() { git commit -q --allow-empty -m "test: $1"; git push -q origin HEAD:m
 # essai <accepte|refuse> <type> <texte attendu>
 essai() {
   local sortie resultat=accepte
+  echo "$CI" > "$ETATS"
   sortie="$(BUMP="$2" bash "$script" 2>&1)" || resultat=refuse
   git fetch -q --tags --force
   if [ "$resultat" != "$1" ] || ! grep -qF -- "$3" <<< "$sortie"; then
@@ -41,10 +49,11 @@ meme v1 HEAD
 essai refuse Patch "déjà publié en v1.1.0"
 nouveau trois
 CI=failure essai refuse Patch "n'est pas verte"
-CI=in_progress essai refuse Patch "n'est pas verte"
+CI="in_progress failure" essai refuse Patch "n'est pas verte"
+CI=in_progress ATTENTE_MAX=0 essai refuse Patch "pas finie à temps"
 REF=refs/heads/autre essai refuse Patch "depuis main seulement"
 meme v1 v1.1.0
-essai accepte Patch "v1.1.1 publiée"
+CI="absente queued in_progress success" essai accepte Patch "v1.1.1 publiée"
 nouveau quatre
 essai accepte Majeur "v2.0.0 publiée"
 meme v2 HEAD
