@@ -64,6 +64,8 @@ Activer sur chaque PC :
 1. Installer gitleaks, une fois par PC : `winget install -e --id Gitleaks.Gitleaks` (la CI utilise la version 8.30.1).
 2. Dans le projet, après chaque clone : `git config core.hooksPath .githooks`
 
+Dans CI-Tools même, les hooks ne sont pas copiés : `git config core.hooksPath hooks` les active directement.
+
 En cas de fausse alerte, `git commit --no-verify` passe outre. La CI reste la vraie barrière.
 
 ## Versions
