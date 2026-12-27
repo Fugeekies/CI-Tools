@@ -1,8 +1,11 @@
 # CI-Tools
 
-Workflows GitHub Actions génériques, écrits une fois et appelés par chaque projet. Rien n'est copié : un projet choisit la version qu'il utilise.
+Contrôles génériques, écrits une fois pour tous les projets :
 
-Un workflow entre ici seulement s'il fonctionne dans n'importe quel dépôt, quel que soit son langage. Ce qui varie passe par des paramètres. La compilation et les tests restent dans chaque projet.
+- `checks.yml`, un workflow GitHub Actions que chaque projet appelle par version, sans le copier ;
+- `hooks/pre-commit`, un hook Git copié dans chaque projet, qui voit l'erreur avant l'envoi du code.
+
+Un contrôle entre ici seulement s'il fonctionne dans n'importe quel dépôt, quel que soit son langage. Ce qui varie passe par des paramètres. La compilation et les tests restent dans chaque projet.
 
 ## `checks.yml`
 
@@ -30,8 +33,29 @@ jobs:
     #   secrets: false
 ```
 
+## `hooks/pre-commit`
+
+Il regarde seulement les fichiers du commit et s'arrête sur :
+
+- un secret (gitleaks, avec les mêmes exceptions que la CI) ;
+- un conflit de fusion oublié ;
+- un fichier de plus de 5 Mo. Pour changer la limite : `git config hooks.maxFileSizeMB 20`.
+
+Installer dans un projet, une seule fois :
+
+1. Copier `hooks/pre-commit` dans `.githooks/pre-commit`.
+2. Ajouter `.githooks/* text eol=lf` à `.gitattributes`.
+3. Committer avec `git add --chmod=+x .githooks/pre-commit`, pour que le hook démarre aussi sous Linux et macOS.
+
+Activer sur chaque PC :
+
+1. Installer gitleaks, une fois par PC : `winget install -e --id Gitleaks.Gitleaks` (la CI utilise la version 8.30.1).
+2. Dans le projet, après chaque clone : `git config core.hooksPath .githooks`
+
+En cas de fausse alerte, `git commit --no-verify` passe outre. La CI reste la vraie barrière.
+
 ## Versions
 
-Les projets appellent un tag. Une correction compatible déplace `v1`. Un changement qui peut casser un projet crée `v2`.
+Pour les workflows, les projets appellent un tag. Une correction compatible déplace `v1`. Un changement qui peut casser un projet crée `v2`.
 
 Ce dépôt doit rester public : un projet public ne peut pas appeler un workflow rangé dans un dépôt privé.
