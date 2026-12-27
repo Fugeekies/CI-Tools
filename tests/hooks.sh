@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Essaie hooks/pre-commit dans un dépôt temporaire. Demande gitleaks.
+# Essaie les hooks dans un dépôt temporaire. Demande gitleaks.
 set -euo pipefail
-hook="$(cd "$(dirname "$0")/.." && pwd)/hooks/pre-commit"
+racine="$(cd "$(dirname "$0")/.." && pwd)"
 depot="$(mktemp -d)"
 trap 'rm -rf "$depot"' EXIT
 cd "$depot"
@@ -9,15 +9,15 @@ git init -q
 git config user.name Test
 git config user.email test@example.com
 mkdir .githooks
-cp "$hook" .githooks/pre-commit
-chmod +x .githooks/pre-commit
+cp "$racine"/hooks/* .githooks/
+chmod +x .githooks/*
 git config core.hooksPath .githooks
 
 # essai <accepte|refuse> <nom> [texte attendu]
 essai() {
   local sortie resultat=accepte
   git add -A
-  sortie="$(git commit -m "$2" 2>&1)" || resultat=refuse
+  sortie="$(git commit -m "test: $2" 2>&1)" || resultat=refuse
   if [ "$resultat" != "$1" ] || ! grep -qF -- "${3:-}" <<< "$sortie"; then
     echo "ÉCHEC : $2 (attendu : $1, obtenu : $resultat)"
     echo "$sortie"
@@ -49,6 +49,36 @@ essai accepte "limite relevée"
 
 git rm -q gros.bin
 essai accepte "suppression d'un fichier"
+
+# message <accepte|refuse> <message>
+message() {
+  local resultat=accepte
+  printf '%s\n' "$2" > "$depot/.git/essai"
+  .githooks/commit-msg "$depot/.git/essai" 2> /dev/null || resultat=refuse
+  if [ "$resultat" != "$1" ]; then echo "ÉCHEC : message « $2 » (attendu : $1)"; exit 1; fi
+  echo "ok : message $1 « ${2%%$'\n'*} »"
+}
+message accepte "feat: ajoute un écran"
+message accepte "fix(widget): corrige la date"
+message accepte "refactor(api)!: change le format"
+message accepte $'\n# commentaire\ndocs: complète le guide\n\nDu détail.'
+message accepte $'fix: corrige la date\r'
+message accepte "Merge branch 'main' into feature/x"
+message accepte 'Revert "feat: ajoute un écran"'
+message accepte "fixup! feat: ajoute un écran"
+message refuse "Ajoute un écran"
+message refuse "feat ajoute un écran"
+message refuse "feat:ajoute un écran"
+message refuse "Feat: ajoute un écran"
+message refuse "nouveau: ajoute un écran"
+
+# Le hook et la CI doivent appliquer la même norme.
+norme="$(sed -n "s/^norme='\(.*\)'$/\1/p" "$racine/hooks/commit-msg")"
+if [ -z "$norme" ] || ! grep -qF -- "$norme" "$racine/.github/workflows/checks.yml"; then
+  echo "ÉCHEC : la norme diffère entre commit-msg et checks.yml"
+  exit 1
+fi
+echo "ok : même norme dans le hook et la CI"
 
 echo "suite" >> "fichier été.txt"
 PATH="$(dirname "$(command -v git)"):/usr/bin:/bin"
