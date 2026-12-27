@@ -1,0 +1,35 @@
+# Compare chaque semaine les dépôts publics du compte à la référence. Signale les écarts, ne corrige rien.
+name: Repo config
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1" # lundi, 5 h 17 UTC
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tests:
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tests/check_config_test.py
+
+  compare:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Comparer à la référence
+        env:
+          GH_TOKEN: ${{ secrets.CONFIG_READ_TOKEN || github.token }}
+        run: python3 repo-config/check_config.py "$GITHUB_REPOSITORY_OWNER"
