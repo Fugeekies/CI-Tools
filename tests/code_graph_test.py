@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "code-graph"))
+sys.path.insert(0, str(ROOT / "actions/code-graph"))
 import code_graph  # noqa: E402
 
 
@@ -84,8 +84,8 @@ class CodeGraphTest(unittest.TestCase):
         git(self.repo, "remote", "add", "origin", str(remote))
         head = git(self.repo, "rev-parse", "HEAD")
         for _ in range(2):
-            subprocess.run([sys.executable, str(ROOT / "code-graph/code_graph.py"), str(self.repo), str(out)], check=True)
-            subprocess.run(["bash", str(ROOT / "code-graph/publish.sh"), str(out)], check=True, cwd=self.repo,
+            subprocess.run([sys.executable, str(ROOT / "actions/code-graph/code_graph.py"), str(self.repo), str(out)], check=True)
+            subprocess.run(["bash", str(ROOT / "actions/code-graph/publish.sh"), str(out)], check=True, cwd=self.repo,
                            capture_output=True)
         self.assertEqual(git(remote, "rev-list", "--count", "code-graph").strip(), "1")
         self.assertIn("```mermaid", git(remote, "show", "code-graph:README.md"))

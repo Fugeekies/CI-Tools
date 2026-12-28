@@ -1,4 +1,4 @@
-# Publie main : crée la version exacte (v1.1.0) et déplace la version majeure (v1), que les projets suivent.
+# Publie main : crée la version exacte (v2.1.0) et déplace la version majeure (v2), que les projets suivent.
 # Lancé à la main, car tous les projets reçoivent alors la nouvelle version.
 name: Release
 on:

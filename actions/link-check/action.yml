@@ -1,0 +1,9 @@
+name: Link check
+description: Vérifie les liens entre les documents Markdown du dépôt
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+      run: perl "$ACTION/check_links.pl" .

@@ -4,6 +4,7 @@ Contrôles génériques, écrits une fois pour tous les projets :
 
 - `checks.yml`, un workflow GitHub Actions que chaque projet appelle par version, sans le copier ;
 - `pages.yml`, un workflow du même genre qui publie le site d'un projet ;
+- `actions/`, des actions que les workflows des projets utilisent une par une ;
 - `hooks/`, deux hooks Git copiés dans chaque projet, qui voient l'erreur avant l'envoi du code.
 
 Un contrôle entre ici seulement s'il fonctionne dans n'importe quel dépôt, quel que soit son langage. Ce qui varie passe par des paramètres. La compilation et les tests restent dans chaque projet.
@@ -15,7 +16,8 @@ Un contrôle entre ici seulement s'il fonctionne dans n'importe quel dépôt, qu
 | Secrets dans tout l'historique | gitleaks | `secrets` | `.gitleaks.toml`, `.gitleaksignore` |
 | Erreurs dans les workflows | actionlint | `workflows` | `.github/actionlint.yaml` |
 | Titre de la PR selon Conventional Commits | aucun | `pr-title`, désactivé par défaut | PR ouvertes par un bot |
-| Guide en plusieurs langues : pages, sélecteur, liens et ancres | [`guide-check`](guide-check/README.md) | `guide`, vide par défaut | aucune |
+| Guide en plusieurs langues : pages, sélecteur, liens et ancres | [`guide-check`](actions/guide-check/README.md) | `guide`, vide par défaut | aucune |
+| Liens entre tous les documents Markdown | [`link-check`](actions/link-check/README.md) | `links`, désactivé par défaut | aucune |
 
 Dans un projet, créer `.github/workflows/checks.yml` :
 
@@ -31,11 +33,12 @@ permissions:
 jobs:
   checks:
     if: github.event_name == 'push' || !github.event.pull_request.draft
-    uses: Fugeekies/CI-Tools/.github/workflows/checks.yml@v1
+    uses: Fugeekies/CI-Tools/.github/workflows/checks.yml@v2
     # with:
     #   secrets: false
     #   pr-title: true # ajouter alors « edited » aux types de pull_request
     #   guide: docs/guide
+    #   links: true
 ```
 
 ## `pages.yml`
@@ -66,7 +69,7 @@ jobs:
 
 - Dans **Settings > Pages** du projet, choisir la source « GitHub Actions ».
 - Ne pas ajouter de `concurrency` avec le groupe `pages` : le workflow commun s'en charge déjà.
-- Ce workflow peut modifier le site public : le projet désigne donc un commit précis de CI-Tools, et non `@v1`.
+- Ce workflow peut modifier le site public : le projet désigne donc un commit précis de CI-Tools, et non `@v2`.
 
 ## Hooks
 
@@ -103,30 +106,47 @@ En cas de fausse alerte, `git commit --no-verify` passe outre. La CI reste la vr
 
 ## Versions
 
-Les projets suivent un tag majeur, `v1`. Pour publier `main` : onglet Actions, workflow « Release », bouton « Run workflow ». Il attend la fin de la CI de `main` (10 minutes au plus), s'arrête si elle n'est pas verte, crée une version exacte (`v1.1.0`) et déplace `v1` dessus.
+Les projets suivent un tag majeur, `v2`. Pour publier `main` : onglet Actions, workflow « Release », bouton « Run workflow ». Il attend la fin de la CI de `main` (10 minutes au plus), s'arrête si elle n'est pas verte, crée une version exacte (`v2.1.0`) et déplace `v2` dessus.
 
 - **Patch** ou **Mineur** : les projets reçoivent la nouvelle version sans rien changer.
-- **Majeur** : pour un changement qui peut casser un projet. `v2` est créé et `v1` ne bouge pas.
+- **Majeur** : pour un changement qui peut casser un projet. `v3` est créé et `v2` ne bouge pas.
 
-En cas de problème, un projet peut appeler une version exacte, par exemple `@v1.1.0`, le temps de corriger.
+En cas de problème, un projet peut appeler une version exacte, par exemple `@v2.1.0`, le temps de corriger.
+
+### Passer de `v1` à `v2`
+
+Les actions sont maintenant dans `actions/`. `v1` reste en ligne, sans nouveautés.
+
+| Avant | Après |
+| --- | --- |
+| `Fugeekies/CI-Tools/.github/workflows/checks.yml@v1` | `Fugeekies/CI-Tools/.github/workflows/checks.yml@v2` |
+| `Fugeekies/CI-Tools/next-version@v1` | `Fugeekies/CI-Tools/actions/next-version@v2` |
+| `Fugeekies/CI-Tools/benchmark-report@v1` | `Fugeekies/CI-Tools/actions/benchmark-report@v2` |
+| `code-graph` et `publish-release`, désignés par un commit | `actions/code-graph` et `actions/publish-release`, avec un commit de la `v2` |
+
+Les paramètres et les sorties ne changent pas.
 
 Ce dépôt doit rester public : un projet public ne peut pas appeler un workflow rangé dans un dépôt privé.
 
 ## Graphe du code
 
-[`code-graph/`](code-graph/README.md) est une action qui dessine les dépendances d'un projet et les garde à jour sur une branche à part, pour les humains et pour les IA.
+[`actions/code-graph/`](actions/code-graph/README.md) est une action qui dessine les dépendances d'un projet et les garde à jour sur une branche à part, pour les humains et pour les IA.
 
 ## Prochaine version
 
-[`next-version/`](next-version/README.md) est une action qui calcule la prochaine version (Majeur, Mineur ou Patch) d'après le dernier tag. La release de CI-Tools utilise le même calcul.
+[`actions/next-version/`](actions/next-version/README.md) est une action qui calcule la prochaine version (Majeur, Mineur ou Patch) d'après le dernier tag. La release de CI-Tools utilise le même calcul.
 
 ## Publication d'une version
 
-[`publish-release/`](publish-release/README.md) est une action qui écrit les notes de version d'après les PR fusionnées, puis crée le tag et la release d'un projet. CI-Tools garde son propre script, `scripts/release.sh`, car sa release déplace aussi la version majeure.
+[`actions/publish-release/`](actions/publish-release/README.md) est une action qui écrit les notes de version d'après les PR fusionnées, puis crée le tag et la release d'un projet. CI-Tools garde son propre script, `scripts/release.sh`, car sa release déplace aussi la version majeure.
 
 ## Rapport de performance
 
-[`benchmark-report/`](benchmark-report/README.md) est une action qui transforme les mesures d'un projet en un rapport identique partout, dans le résumé de l'exécution et en fichier joint.
+[`actions/benchmark-report/`](actions/benchmark-report/README.md) est une action qui transforme les mesures d'un projet en un rapport identique partout, dans le résumé de l'exécution et en fichier joint.
+
+## Structure des projets
+
+L'organisation commune des dossiers et des documents est décrite dans [AI-Tools](https://github.com/Fugeekies/AI-Tools/blob/main/skills/organize-files/SKILL.md), par un skill copié dans chaque projet.
 
 ## Configuration des dépôts
 

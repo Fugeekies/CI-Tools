@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Essaie publish-release/publish_release.sh sur un dépôt temporaire, avec une fausse commande gh.
+# Essaie actions/publish-release/publish_release.sh sur un dépôt temporaire, avec une fausse commande gh.
 set -euo pipefail
-script="$(cd "$(dirname "$0")/.." && pwd)/publish-release/publish_release.sh"
+script="$(cd "$(dirname "$0")/.." && pwd)/actions/publish-release/publish_release.sh"
 dossier="$(mktemp -d)"
 trap 'rm -rf "$dossier"' EXIT
 cd "$dossier"

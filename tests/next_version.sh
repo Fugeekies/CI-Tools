@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Essaie next-version/next_version.sh sur un dépôt temporaire.
+# Essaie actions/next-version/next_version.sh sur un dépôt temporaire.
 set -euo pipefail
-script="$(cd "$(dirname "$0")/.." && pwd)/next-version/next_version.sh"
+script="$(cd "$(dirname "$0")/.." && pwd)/actions/next-version/next_version.sh"
 dossier="$(mktemp -d)"
 trap 'rm -rf "$dossier"' EXIT
 cd "$dossier"

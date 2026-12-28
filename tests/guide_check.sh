@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Essaie guide-check/check_guide.pl sur un petit guide temporaire.
+# Essaie actions/guide-check/check_guide.pl sur un petit guide temporaire.
 set -euo pipefail
-script="$(cd "$(dirname "$0")/.." && pwd)/guide-check/check_guide.pl"
+script="$(cd "$(dirname "$0")/.." && pwd)/actions/guide-check/check_guide.pl"
 dossier="$(mktemp -d)"
 trap 'rm -rf "$dossier"' EXIT
 cd "$dossier"

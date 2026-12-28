@@ -24,7 +24,7 @@ done
 [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$commit" ] || arret "main a changé depuis le lancement : relancer."
 
 # Le premier v1 a été créé sans version exacte : il compte comme v1.0.0.
-calcul="$(DEPART=v1.0.0 bash "$(dirname "$0")/../next-version/next_version.sh")"
+calcul="$(DEPART=v1.0.0 bash "$(dirname "$0")/../actions/next-version/next_version.sh")"
 version="$(sed -n 's/^tag=//p' <<< "$calcul")"
 derniere="$(sed -n 's/^previous-tag=//p' <<< "$calcul")"
 majeure="${version%%.*}"

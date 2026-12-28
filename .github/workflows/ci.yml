@@ -40,20 +40,26 @@ jobs:
       - name: Essais du contrôle du guide
         shell: bash
         run: bash tests/guide_check.sh
+      - name: Essais du contrôle des liens
+        shell: bash
+        run: bash tests/link_check.sh
+      # Pas par checks.yml : il désigne l'action par sa version publiée, qui n'a pas encore ce changement.
+      - name: Action link-check
+        uses: ./actions/link-check
       - name: Essais du rapport de performance
         shell: bash
         run: bash tests/benchmark_report.sh
       - name: Action benchmark-report
-        uses: ./benchmark-report
+        uses: ./actions/benchmark-report
         with:
-          file: benchmark-report/exemple.json
+          file: actions/benchmark-report/exemple.json
           name: rapport-de-performance-${{ runner.os }}
       - name: Essais du calcul de version
         shell: bash
         run: bash tests/next_version.sh
       - name: Action next-version
         id: version
-        uses: ./next-version
+        uses: ./actions/next-version
         with:
           bump: Patch
       - name: Sorties de l'action
@@ -69,7 +75,7 @@ jobs:
         shell: bash
         run: bash tests/publish_release.sh
       - name: Action publish-release, sans publier
-        uses: ./publish-release
+        uses: ./actions/publish-release
         with:
           tag: ${{ steps.version.outputs.tag }}
           previous-tag: ${{ steps.version.outputs.previous-tag }}
