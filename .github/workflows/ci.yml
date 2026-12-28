@@ -40,6 +40,14 @@ jobs:
       - name: Essais du contrôle du guide
         shell: bash
         run: bash tests/guide_check.sh
+      - name: Essais du rapport de performance
+        shell: bash
+        run: bash tests/benchmark_report.sh
+      - name: Action benchmark-report
+        uses: ./benchmark-report
+        with:
+          file: benchmark-report/exemple.json
+          name: rapport-de-performance-${{ runner.os }}
       - name: Essais du calcul de version
         shell: bash
         run: bash tests/next_version.sh
