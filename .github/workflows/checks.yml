@@ -16,6 +16,10 @@ on:
         description: Vérifier que le titre de la pull request suit Conventional Commits
         type: boolean
         default: false
+      guide:
+        description: Dossier d'un guide en plusieurs langues à vérifier (docs/guide), vide pour ne rien faire
+        type: string
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -67,3 +71,17 @@ jobs:
           if grep -qE "$norme" <<< "$TITRE"; then exit 0; fi
           echo "::error::Titre attendu : type(portée facultative): description. Exemple : fix(widget): corrige la date du jour"
           exit 1
+
+  guide:
+    name: Guide
+    if: inputs.guide != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Le projet appelant n'a pas les fichiers de CI-Tools : l'action les apporte.
+      - uses: Fugeekies/CI-Tools/guide-check@v1
+        with:
+          path: ${{ inputs.guide }}

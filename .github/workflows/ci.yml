@@ -37,6 +37,9 @@ jobs:
       - name: Essais des hooks
         shell: bash
         run: bash tests/hooks.sh
+      - name: Essais du contrôle du guide
+        shell: bash
+        run: bash tests/guide_check.sh
       - name: Essais du calcul de version
         shell: bash
         run: bash tests/next_version.sh

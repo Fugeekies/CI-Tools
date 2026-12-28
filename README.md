@@ -15,6 +15,7 @@ Un contrôle entre ici seulement s'il fonctionne dans n'importe quel dépôt, qu
 | Secrets dans tout l'historique | gitleaks | `secrets` | `.gitleaks.toml`, `.gitleaksignore` |
 | Erreurs dans les workflows | actionlint | `workflows` | `.github/actionlint.yaml` |
 | Titre de la PR selon Conventional Commits | aucun | `pr-title`, désactivé par défaut | PR ouvertes par un bot |
+| Guide en plusieurs langues : pages, sélecteur, liens et ancres | [`guide-check`](guide-check/README.md) | `guide`, vide par défaut | aucune |
 
 Dans un projet, créer `.github/workflows/checks.yml` :
 
@@ -34,6 +35,7 @@ jobs:
     # with:
     #   secrets: false
     #   pr-title: true # ajouter alors « edited » aux types de pull_request
+    #   guide: docs/guide
 ```
 
 ## `pages.yml`

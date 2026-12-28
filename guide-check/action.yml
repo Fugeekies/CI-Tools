@@ -1,0 +1,14 @@
+name: Guide check
+description: Vérifie un guide en plusieurs langues, ses pages, ses liens et ses ancres
+inputs:
+  path:
+    description: Dossier du guide, avec un dossier par langue
+    default: docs/guide
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+        GUIDE: ${{ inputs.path }}
+      run: perl "$ACTION/check_guide.pl" . "$GUIDE"
