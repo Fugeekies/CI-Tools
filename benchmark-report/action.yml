@@ -1,0 +1,27 @@
+name: Benchmark report
+description: Écrit un rapport de performance dans le résumé de l'exécution et le garde en fichier joint
+inputs:
+  file:
+    description: Fichier JSON des mesures, écrit par les benchmarks du projet
+    required: true
+  name:
+    description: Nom du fichier joint
+    default: rapport-de-performance
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+        MESURES: ${{ inputs.file }}
+      run: |
+        dossier="$RUNNER_TEMP/benchmark-report"
+        rm -rf "$dossier" && mkdir -p "$dossier"
+        perl "$ACTION/report.pl" "$MESURES" > "$dossier/rapport.md"
+        cp "$MESURES" "$dossier/mesures.json"
+        cat "$dossier/rapport.md" >> "$GITHUB_STEP_SUMMARY"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ runner.temp }}/benchmark-report/
+        if-no-files-found: error
