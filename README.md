@@ -3,6 +3,7 @@
 Contrôles génériques, écrits une fois pour tous les projets :
 
 - `checks.yml`, un workflow GitHub Actions que chaque projet appelle par version, sans le copier ;
+- `pages.yml`, un workflow du même genre qui publie le site d'un projet ;
 - `hooks/`, deux hooks Git copiés dans chaque projet, qui voient l'erreur avant l'envoi du code.
 
 Un contrôle entre ici seulement s'il fonctionne dans n'importe quel dépôt, quel que soit son langage. Ce qui varie passe par des paramètres. La compilation et les tests restent dans chaque projet.
@@ -34,6 +35,36 @@ jobs:
     #   secrets: false
     #   pr-title: true # ajouter alors « edited » aux types de pull_request
 ```
+
+## `pages.yml`
+
+Publie un dossier du projet sur GitHub Pages, tel quel. Seul ce dossier est publié, jamais le reste du dépôt.
+
+Dans un projet, créer `.github/workflows/pages.yml` :
+
+```yaml
+name: Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  pages:
+    uses: Fugeekies/CI-Tools/.github/workflows/pages.yml@<commit de CI-Tools>
+    # with:
+    #   path: docs/site # « site » par défaut
+```
+
+- Dans **Settings > Pages** du projet, choisir la source « GitHub Actions ».
+- Ne pas ajouter de `concurrency` avec le groupe `pages` : le workflow commun s'en charge déjà.
+- Ce workflow peut modifier le site public : le projet désigne donc un commit précis de CI-Tools, et non `@v1`.
 
 ## Hooks
 
