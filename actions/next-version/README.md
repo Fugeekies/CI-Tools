@@ -7,7 +7,7 @@ Une action GitHub qui calcule la prochaine version d'un projet d'après son dern
   with:
     fetch-depth: 0 # les tags sont nécessaires
 - id: version
-  uses: Fugeekies/CI-Tools/next-version@v1
+  uses: Fugeekies/CI-Tools/actions/next-version@v2
   with:
     bump: ${{ inputs.bump }} # Majeur, Mineur ou Patch
 ```

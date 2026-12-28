@@ -18,9 +18,9 @@ Les langues viennent des dossiers et leurs noms des liens : rien n'est à décla
 Dans un projet, donner le dossier du guide à `checks.yml` :
 
 ```yaml
-    uses: Fugeekies/CI-Tools/.github/workflows/checks.yml@v1
+    uses: Fugeekies/CI-Tools/.github/workflows/checks.yml@v2
     with:
       guide: docs/guide
 ```
 
-En local : `perl guide-check/check_guide.pl ../mon-projet docs/guide`. Perl est fourni avec Git pour Windows.
+En local : `perl actions/guide-check/check_guide.pl ../mon-projet docs/guide`. Perl est fourni avec Git pour Windows.

@@ -31,7 +31,7 @@ Le graphe a sa propre branche pour deux raisons : `main` peut rester protégée,
        timeout-minutes: 5
        steps:
          - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-         - uses: Fugeekies/CI-Tools/code-graph@<commit de CI-Tools>
+         - uses: Fugeekies/CI-Tools/actions/code-graph@<commit de CI-Tools>
    ```
 
 2. Signaler le graphe aux IA dans `AGENTS.md` :
@@ -49,4 +49,4 @@ Le graphe a sa propre branche pour deux raisons : `main` peut rester protégée,
 - Langages : Kotlin, Java, Scala, C#, Razor, TypeScript, JavaScript, Vue, Svelte, Python, Go, Rust, Swift, Dart, PHP, Ruby. Kotlin et C# ont été vérifiés sur de vrais projets, les autres sont seulement prévus.
 - Modules : projets .NET et Gradle avec leurs dépendances déclarées. Pour les autres (`package.json`, `Cargo.toml`, `go.mod`, `pom.xml`…), les liens viennent du code.
 
-Essayer en local : `python code-graph/code_graph.py ../mon-projet sortie`
+Essayer en local : `python actions/code-graph/code_graph.py ../mon-projet sortie`

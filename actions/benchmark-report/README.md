@@ -4,7 +4,7 @@ Une action GitHub qui transforme les mesures d'un projet en un rapport identique
 
 ```yaml
 - run: ./gradlew :benchmarks:benchmark # commande du projet
-- uses: Fugeekies/CI-Tools/benchmark-report@v1
+- uses: Fugeekies/CI-Tools/actions/benchmark-report@v2
   with:
     file: build/mesures.json
 ```
@@ -28,4 +28,4 @@ L'action échoue si le fichier manque, si une section est vide ou si une valeur 
 - **À la demande** : la série longue, à la main.
 - **Dans le dépôt** : pas de rapport à chaque PR. En committer un seulement quand une PR vise les performances, dans `docs/benchmarks/AAAA-MM-JJ-sujet.md`, avec l'avant et l'après mesurés à la suite sur la même machine.
 
-En local : `perl benchmark-report/report.pl mesures.json > rapport.md`. Perl est fourni avec Git pour Windows.
+En local : `perl actions/benchmark-report/report.pl mesures.json > rapport.md`. Perl est fourni avec Git pour Windows.

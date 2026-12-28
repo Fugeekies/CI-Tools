@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Essaie benchmark-report/report.pl sur l'exemple et sur des mesures abîmées.
+# Essaie actions/benchmark-report/report.pl sur l'exemple et sur des mesures abîmées.
 set -euo pipefail
 racine="$(cd "$(dirname "$0")/.." && pwd)"
-script="$racine/benchmark-report/report.pl"
+script="$racine/actions/benchmark-report/report.pl"
 dossier="$(mktemp -d)"
 trap 'rm -rf "$dossier"' EXIT
 cd "$dossier"
-tr -d '\r' < "$racine/benchmark-report/exemple.json" > exemple.json
+tr -d '\r' < "$racine/actions/benchmark-report/exemple.json" > exemple.json
 
 cat > attendu.md <<'RAPPORT'
 # Rapport de performance MonProjet

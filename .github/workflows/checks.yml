@@ -1,5 +1,5 @@
 # Contrôles génériques, appelés par les projets :
-#   uses: Fugeekies/CI-Tools/.github/workflows/checks.yml@v1
+#   uses: Fugeekies/CI-Tools/.github/workflows/checks.yml@v2
 name: Checks
 on:
   workflow_call:
@@ -20,6 +20,10 @@ on:
         description: Dossier d'un guide en plusieurs langues à vérifier (docs/guide), vide pour ne rien faire
         type: string
         default: ""
+      links:
+        description: Vérifier les liens entre tous les documents Markdown
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -82,6 +86,17 @@ jobs:
         with:
           persist-credentials: false
       # Le projet appelant n'a pas les fichiers de CI-Tools : l'action les apporte.
-      - uses: Fugeekies/CI-Tools/guide-check@v1
+      - uses: Fugeekies/CI-Tools/actions/guide-check@v2
         with:
           path: ${{ inputs.guide }}
+
+  links:
+    name: Liens
+    if: inputs.links
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Fugeekies/CI-Tools/actions/link-check@v2

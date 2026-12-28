@@ -27,6 +27,7 @@ Pour les lire aussi, créer un jeton « fine-grained » limité aux dépôts à 
 - Les réglages de fusion du dépôt (titre du commit de squash, suppression de la branche) ne sont pas contrôlés : les lire demande un droit d'écriture.
 - Les exceptions du ruleset (`bypass_actors`) ne sont pas comparées.
 - GitHub suspend les workflows planifiés d'un dépôt public après 60 jours sans activité. Il suffit alors de réactiver le workflow dans l'onglet Actions.
+- La structure des dossiers, décrite dans [AI-Tools](https://github.com/Fugeekies/AI-Tools/blob/main/skills/organize-files/SKILL.md), n'est pas encore contrôlée.
 
 ## Aligner un dépôt
 

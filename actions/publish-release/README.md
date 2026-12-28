@@ -12,7 +12,7 @@ steps:
       ref: ${{ github.sha }}
       fetch-depth: 0 # l'historique est nécessaire
   # Ici, récupérer dans output/ les fichiers à publier.
-  - uses: Fugeekies/CI-Tools/publish-release@<commit de CI-Tools>
+  - uses: Fugeekies/CI-Tools/actions/publish-release@<commit de CI-Tools>
     with:
       tag: v${{ needs.version.outputs.version }}
       previous-tag: ${{ needs.version.outputs.previous_tag }}
@@ -31,4 +31,4 @@ steps:
 
 L'action s'arrête avant de créer le tag si un fichier manque, si l'historique est incomplet ou si le tag existe déjà.
 
-Elle écrit dans le dépôt : comme pour [`code-graph`](../code-graph/README.md), le projet désigne un commit précis de CI-Tools, et non `@v1`.
+Elle écrit dans le dépôt : comme pour [`code-graph`](../code-graph/README.md), le projet désigne un commit précis de CI-Tools, et non `@v2`.
