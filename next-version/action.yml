@@ -1,0 +1,25 @@
+name: Next version
+description: Calcule la prochaine version d'après le dernier tag vX.Y.Z, sans rien créer
+inputs:
+  bump:
+    description: Majeur, Mineur ou Patch
+    required: true
+outputs:
+  version:
+    description: Prochaine version, sans « v » (1.2.0)
+    value: ${{ steps.version.outputs.version }}
+  tag:
+    description: Tag de la prochaine version (v1.2.0)
+    value: ${{ steps.version.outputs.tag }}
+  previous-tag:
+    description: Dernier tag publié, vide s'il n'y en a aucun
+    value: ${{ steps.version.outputs.previous-tag }}
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+        BUMP: ${{ inputs.bump }}
+      run: bash "$ACTION/next_version.sh" >> "$GITHUB_OUTPUT"

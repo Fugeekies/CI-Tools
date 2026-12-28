@@ -83,6 +83,10 @@ Ce dépôt doit rester public : un projet public ne peut pas appeler un workflow
 
 [`code-graph/`](code-graph/README.md) est une action qui dessine les dépendances d'un projet et les garde à jour sur une branche à part, pour les humains et pour les IA.
 
+## Prochaine version
+
+[`next-version/`](next-version/README.md) est une action qui calcule la prochaine version (Majeur, Mineur ou Patch) d'après le dernier tag. La release de CI-Tools utilise le même calcul.
+
 ## Configuration des dépôts
 
 [`repo-config/`](repo-config/README.md) compare chaque semaine les réglages et les fichiers des dépôts publics à une référence commune. Le contrôle signale les écarts, sans rien corriger.
