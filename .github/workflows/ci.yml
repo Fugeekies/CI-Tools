@@ -21,6 +21,9 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read # titres des PR, pour l'action publish-release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,6 +54,16 @@ jobs:
         run: |
           echo "$PRECEDENT -> $TAG ($VERSION)"
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$TAG" = "v$VERSION" && "$PRECEDENT" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+      - name: Essais de la publication
+        shell: bash
+        run: bash tests/publish_release.sh
+      - name: Action publish-release, sans publier
+        uses: ./publish-release
+        with:
+          tag: ${{ steps.version.outputs.tag }}
+          previous-tag: ${{ steps.version.outputs.previous-tag }}
+          files: README.md
+          dry-run: true
       - name: Essais de la release
         if: runner.os == 'Linux'
         run: bash tests/release.sh

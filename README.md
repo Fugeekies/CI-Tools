@@ -87,6 +87,10 @@ Ce dépôt doit rester public : un projet public ne peut pas appeler un workflow
 
 [`next-version/`](next-version/README.md) est une action qui calcule la prochaine version (Majeur, Mineur ou Patch) d'après le dernier tag. La release de CI-Tools utilise le même calcul.
 
+## Publication d'une version
+
+[`publish-release/`](publish-release/README.md) est une action qui écrit les notes de version d'après les PR fusionnées, puis crée le tag et la release d'un projet. CI-Tools garde son propre script, `scripts/release.sh`, car sa release déplace aussi la version majeure.
+
 ## Configuration des dépôts
 
 [`repo-config/`](repo-config/README.md) compare chaque semaine les réglages et les fichiers des dépôts publics à une référence commune. Le contrôle signale les écarts, sans rien corriger.

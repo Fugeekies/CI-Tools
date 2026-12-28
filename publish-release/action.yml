@@ -1,0 +1,35 @@
+name: Publish release
+description: Écrit les notes de version d'après les PR fusionnées, puis crée le tag et la release
+inputs:
+  tag:
+    description: Tag à créer sur le commit courant (v1.2.0)
+    required: true
+  previous-tag:
+    description: Tag de la version précédente, vide pour une première version
+    default: ""
+  title:
+    description: Titre de la release, le tag par défaut
+    default: ""
+  introduction:
+    description: Texte Markdown placé avant la liste des changements
+    default: ""
+  files:
+    description: Fichiers à joindre, un chemin ou un motif par ligne
+    default: ""
+  dry-run:
+    description: "true : écrit seulement les notes dans le résumé, sans tag ni release"
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.tag }}
+        PREVIOUS_TAG: ${{ inputs.previous-tag }}
+        TITLE: ${{ inputs.title }}
+        INTRODUCTION: ${{ inputs.introduction }}
+        FILES: ${{ inputs.files }}
+        DRY_RUN: ${{ inputs.dry-run }}
+      run: bash "$ACTION/publish_release.sh"
