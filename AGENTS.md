@@ -13,7 +13,7 @@ for t in tests/*_test.py; do python3 "$t"; done  # essais des scripts Python
 
 ## Organisation
 
-- `.github/workflows/` : `checks.yml` et `pages.yml` sont appelés par les projets ; les autres servent à ce dépôt.
+- `.github/workflows/` : `checks.yml`, `pages.yml` et `dependabot-merge.yml` sont appelés par les projets ; les autres servent à ce dépôt.
 - `actions/<nom>/` : une action par dossier (`action.yml`, son script, son `README.md`). `actions/lib/` : code partagé entre actions.
 - `hooks/` : hooks Git copiés dans les projets.
 - `repo-config/` : référence commune (fichiers attendus, réglages) et contrôle hebdomadaire.
