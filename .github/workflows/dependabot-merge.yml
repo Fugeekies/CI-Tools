@@ -1,0 +1,65 @@
+# Fusionne seules les mises à jour mineures et les correctifs de Dependabot, une fois les contrôles obligatoires verts :
+#   uses: Fugeekies/CI-Tools/.github/workflows/dependabot-merge.yml@<commit de CI-Tools>
+name: Fusion Dependabot
+on:
+  workflow_call:
+permissions: {}
+jobs:
+  merge:
+    name: Fusion automatique
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.user.login == 'dependabot[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # fusionner
+      pull-requests: write # activer la fusion automatique
+    steps:
+      # Le code de la PR n'est jamais récupéré ni lancé ici : ce job a le droit d'écrire.
+      - id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      # Essayé par tests/dependabot_merge.sh, qui lit le script dans ce fichier.
+      - name: Décision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+        run: |
+          set -euo pipefail
+          a_la_main() {
+            echo "::notice::Fusion à la main : $1"
+            # Une fusion activée ici pour une version précédente de la PR ne vaut plus. Celle d'une personne reste.
+            par="$(gh pr view "$PR" --json autoMergeRequest --jq '.autoMergeRequest.enabledBy.login // ""')"
+            case "$par" in *github-actions*) gh pr merge "$PR" --disable-auto ;; esac
+            exit 0
+          }
+
+          case "$UPDATE_TYPE" in
+            version-update:semver-minor | version-update:semver-patch) ;;
+            *) a_la_main "ni mineure ni correctif (${UPDATE_TYPE:-type inconnu})." ;;
+          esac
+
+          commits="$(gh api --paginate "repos/$GH_REPO/pulls/$PR/commits" --jq '.[] | "\(.author.login) \(.commit.verification.verified)"')"
+          if [ -z "$commits" ] || grep -qvxF 'dependabot[bot] true' <<< "$commits"; then
+            a_la_main "un commit ne vient pas de Dependabot."
+          fi
+
+          fichiers="$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[].filename')"
+          # Le jeton de GitHub Actions ne peut pas modifier un workflow, et la CI n'essaie pas tous les workflows.
+          if grep -q '^\.github/workflows/' <<< "$fichiers"; then
+            a_la_main "la PR modifie un workflow."
+          fi
+
+          # Sans contrôle obligatoire, GitHub fusionnerait tout de suite, sans attendre la CI.
+          controles="$(gh api "repos/$GH_REPO/rules/branches/$BASE" --jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[]] | length')"
+          if ! [[ "$controles" =~ ^[1-9][0-9]*$ ]]; then
+            a_la_main "aucun contrôle obligatoire sur « $BASE »."
+          fi
+
+          gh pr merge "$PR" --auto --squash --match-head-commit "$HEAD"
+          echo "::notice::Fusion automatique activée : elle attend $controles contrôle(s) obligatoire(s)."

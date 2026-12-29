@@ -4,6 +4,7 @@ Contrôles génériques, écrits une fois pour tous les projets :
 
 - `checks.yml`, un workflow GitHub Actions que chaque projet appelle par version, sans le copier ;
 - `pages.yml`, un workflow du même genre qui publie le site d'un projet ;
+- `dependabot-merge.yml`, qui fusionne seules les petites mises à jour de Dependabot ;
 - `actions/`, des actions que les workflows des projets utilisent une par une ;
 - `hooks/`, deux hooks Git copiés dans chaque projet, qui voient l'erreur avant l'envoi du code.
 
@@ -70,6 +71,58 @@ jobs:
 - Dans **Settings > Pages** du projet, choisir la source « GitHub Actions ».
 - Ne pas ajouter de `concurrency` avec le groupe `pages` : le workflow commun s'en charge déjà.
 - Ce workflow peut modifier le site public : le projet désigne donc un commit précis de CI-Tools, et non `@v2`.
+
+## `dependabot-merge.yml`
+
+Active la fusion automatique d'une PR de Dependabot. GitHub la fusionne quand tous les contrôles **obligatoires** de la branche sont verts.
+
+| PR de Dependabot | Fusion |
+| --- | --- |
+| Correctif ou mineure (`1.2.0` → `1.3.0`) | automatique |
+| Majeure, ou type inconnu. Un groupe suit sa plus grosse mise à jour | à la main |
+| Modifie un workflow : le jeton de GitHub Actions n'en a pas le droit | à la main |
+| Contient un commit qui ne vient pas de Dependabot | à la main |
+| Branche sans aucun contrôle obligatoire | à la main |
+
+Dans un projet, créer `.github/workflows/dependabot-merge.yml` :
+
+```yaml
+name: Dependabot
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions: {}
+jobs:
+  merge:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: Fugeekies/CI-Tools/.github/workflows/dependabot-merge.yml@<commit de CI-Tools>
+```
+
+Dans son `.github/dependabot.yml`, grouper les petites mises à jour à part des majeures, et laisser passer quelques jours avant de proposer une nouvelle version :
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      minor:
+        update-types: [minor, patch]
+      major:
+        update-types: [major]
+```
+
+- Dans **Settings > General**, cocher « Allow auto-merge ».
+- Rendre obligatoires, dans les règles de `main`, tous les contrôles qui doivent bloquer : un contrôle facultatif en échec n'arrête pas la fusion.
+- Pour mettre une PR à jour avec `main`, commenter `@dependabot rebase`. Le bouton « Update branch » ajoute un commit, et la PR repasse à la main.
+- Une fusion faite par GitHub Actions ne lance pas les workflows de `main` déclenchés par `push` (CI, graphe du code). Ils tournent à la fusion suivante.
+- Ce workflow peut écrire dans le dépôt : le projet désigne donc un commit précis de CI-Tools, et non `@v2`.
 
 ## Hooks
 

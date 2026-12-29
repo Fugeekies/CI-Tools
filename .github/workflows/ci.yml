@@ -54,6 +54,9 @@ jobs:
         with:
           file: actions/benchmark-report/exemple.json
           name: rapport-de-performance-${{ runner.os }}
+      - name: Essais de la fusion Dependabot
+        shell: bash
+        run: bash tests/dependabot_merge.sh
       - name: Essais du calcul de version
         shell: bash
         run: bash tests/next_version.sh
